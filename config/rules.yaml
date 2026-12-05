@@ -1,0 +1,129 @@
+# ============================================================================
+# BUSINESS RULES for customer-review insights (online retail orders)
+# Source: my own experience of how retail customer complaints are handled.
+# The schemas build their enums from this file and the escalation validator enforces it.
+# P1 = act the same day, P2 = act within 48 hours, P3 = weekly review.
+# ============================================================================
+
+taxonomy:
+  aspects:
+    - id: product_quality
+      description: product is expired, damaged, broken, defective, or a fake / cheap copy of the original
+    - id: wrong_item
+      description: a different product, a different size or colour, or a duplicate item was delivered
+    - id: payments
+      description: money deducted or charged without a confirmed order, double charge, payment failure
+    - id: delivery
+      description: delivery late, missed, not received, or wrongly marked as delivered
+    - id: returns_refunds
+      description: return, replacement, cancellation or refund requested, refused or delayed
+    - id: packaging
+      description: condition and quality of the packaging the product arrived in
+    - id: overall_experience
+      description: the customer's overall shopping experience (ordering, delivery, unboxing) rather than one specific part
+    - id: warranty
+      description: warranty claims, repair, service-centre access and pickup for repair
+    - id: price_value
+      description: price, discounts, offers, value for money
+    - id: availability
+      description: product out of stock or not available in the size or variant wanted
+    - id: staff_service
+      description: behaviour or helpfulness of customer care, delivery or store staff
+    - id: loyalty_programme
+      description: loyalty points, membership benefits, rewards not credited or not redeemable
+    - id: other
+      description: anything that fits no other aspect
+
+# Teams that own escalations. CONFIRM / RENAME these to match your organisation.
+teams:
+  - id: payments_team
+    description: payment failures, wrong charges and stuck refunds
+  - id: quality_team
+    description: product quality, expiry, damage and authenticity (fake products)
+  - id: logistics_team
+    description: delivery partners, delivery status and delivery deadlines
+  - id: customer_care
+    description: cancellations, replacements, wrong items and general complaints
+  - id: customer_analytics
+    description: studies complaint and return trends to find root causes and suggest business changes that prevent future complaints
+
+# Escalation rules. 'when' is read by the escalation prompt; min_level and team are
+# enforced by the Pydantic validator (schemas/reviews.py).
+escalation_rules:
+  # ---- P1: act the same day ----
+  - id: R1
+    description: money deducted but the order was not placed
+    when: {aspects_any: [payments], keywords_any: [deducted, debited, charged, "order not placed", "no order"], sentiment: negative}
+    min_level: P1
+    team: payments_team
+  - id: R2
+    description: expired, broken or damaged product delivered
+    when: {aspects_any: [product_quality], keywords_any: [expired, expiry, broken, damaged, leaking, spoiled, rotten], sentiment: negative}
+    min_level: P1
+    team: quality_team
+  - id: R3
+    description: fake, duplicate or cheap copy delivered instead of the original product
+    when: {aspects_any: [product_quality], keywords_any: [fake, duplicate, "first copy", counterfeit, "not original", "cheap copy"], sentiment: negative}
+    min_level: P1
+    team: quality_team
+  - id: R4
+    description: order not received but the status was changed to delivered
+    when: {aspects_any: [delivery], keywords_any: ["marked delivered", "shows delivered", "status delivered", "not received", "never received"], sentiment: negative}
+    min_level: P1
+    team: logistics_team
+  - id: R12
+    description: customer threatens a legal notice, consumer court or going viral on social media
+    when: {keywords_any: ["legal notice", "consumer court", "consumer forum", lawyer, "go viral", "post on twitter", "social media", "expose you"], sentiment: negative}
+    min_level: P1
+    team: customer_care        # CONFIRM: or a legal / PR team if your organisation has one
+  # ---- P2: act within 48 hours ----
+  - id: R5
+    description: wrong product, or an extra / duplicate quantity, delivered
+    when: {aspects_any: [wrong_item], sentiment: negative}
+    min_level: P2
+    team: customer_care
+  - id: R6
+    description: cancellation or replacement could not be provided to the customer
+    when: {aspects_any: [returns_refunds], keywords_any: [cancel, cancellation, replace, replacement, exchange], sentiment: negative}
+    min_level: P2
+    team: customer_care
+  - id: R7
+    description: refund stuck or delayed
+    when: {aspects_any: [returns_refunds, payments], keywords_any: [refund, "money back", "not credited"], sentiment: negative}
+    min_level: P2
+    team: payments_team
+  - id: R8
+    description: delivery deadline missed repeatedly (more than once for the same order or customer)
+    when: {aspects_any: [delivery], keywords_any: [again, "second time", "third time", repeatedly, "every time", "multiple times"], sentiment: negative}
+    min_level: P2
+    team: logistics_team
+  # ---- P3: weekly review ----
+  - id: R9
+    description: single missed or late delivery compared with the promised timeline
+    when: {aspects_any: [delivery], sentiment: negative}
+    min_level: P3
+    team: logistics_team
+  - id: R10
+    description: product returned by the customer (tracked for the weekly return count and its reasons)
+    when: {aspects_any: [returns_refunds], keywords_any: [returned, return]}
+    min_level: P3
+    team: customer_analytics
+  - id: R11
+    description: low star rating (1 or 2) with negative sentiment that no other rule covers
+    when: {max_star_rating: 2, sentiment: negative}
+    min_level: P3
+    team: customer_care
+
+# Escalation policy (from my answers on how the standard process works).
+escalation_policy:
+  ignore_not_about_us: true          # reviews about external issues or other companies are never escalated
+  notify_all_triggered_teams: true   # most urgent rule's team owns it; every other triggered team is notified
+  customer_demand_changes_nothing: true   # "escalate this!" does not change the decision; the rules do
+
+# Rules for the weekly insight summary.
+summary:
+  must_list_all_escalations: true     # every escalated review must appear in the summary
+  max_themes: 5
+  # CONFIRM: my reading of your answer 4 - when many low-star reviews share an aspect, report them
+  # together as one theme and call out the higher risk of customer dissatisfaction.
+  group_low_star_reviews_by_theme: true

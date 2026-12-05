@@ -1,0 +1,131 @@
+id: escalation_validator
+version: 1.0.0
+owner: Ronak
+created_at: 2026-12-04
+task_type: validation
+description: Applies the escalation rules in config/rules.yaml to a classified review and decides whether to escalate, the urgency, the owning team, the other teams to notify and which rules fired.
+input_schema: schemas.reviews.EscalationInput
+output_schema: schemas.reviews.EscalationOutput
+default_params: {temperature: 0.0, max_tokens: 600}
+eval:
+  metric: validation
+  label_fields: [level]
+  exact_fields: [escalate, team]
+  set_fields: [triggered_rules, also_notify]
+system: |
+  You are the third step of a customer-review analysis pipeline for an online retail business.
+  You decide whether a review needs action from a team, how urgently, and who owns it, by applying
+  the company's escalation rules exactly as written. P1 means a team must act the same day, P2 within
+  48 hours, and P3 means the case is reviewed in the weekly meeting. Your decision creates real work:
+  an escalation that should not happen wastes a team's time, and a missed P1 can mean a customer who
+  lost money or received an unsafe product is left without help. Follow the standard process; do not
+  improvise new rules.
+template: |
+  ## Task
+  Check the review against every rule below and return the escalation decision.
+
+  ## Escalation rules
+  {% for r in rules.escalation_rules %}
+  - {{ r.id }} | minimum level {{ r.min_level }} | owner {{ r.team }} | {{ r.description }} | trigger: {{ r.when | tojson }}
+  {% endfor %}
+
+  ## Teams
+  {% for t in rules.teams %}
+  - {{ t.id }}: {{ t.description }}
+  {% endfor %}
+
+  ## Decision procedure (standard process)
+  1. If about_our_business is false (the complaint is about an external issue, such as something
+     trending on Twitter, or about another company that only tagged us), do not escalate.
+  2. Otherwise go through the rules one by one. A rule fires when the review clearly matches its
+     description; the trigger words are hints, not an exact list, and Hinglish wording counts.
+  3. If no rule fires, do not escalate.
+  4. If one or more rules fire: the level is the most urgent minimum level among them (P1 before P2
+     before P3), and the owner team is the team of that most urgent rule.
+  5. Every other team whose rule fired goes into also_notify. Example: a damaged product (R2, P1) that
+     was also late again (R8, P2) is owned by quality_team, who dispatch a replacement, and
+     logistics_team is notified, because the replacement must now reach the customer on time.
+  6. A customer demanding "escalate this" or "talk to your manager" does not change the decision on its
+     own; only the actual problem and the rules do. Threats of a legal notice, consumer court or going
+     viral on social media are a real rule (R12) and do count.
+
+  ## Rationale (what the owner team reads first)
+  In under 400 characters: the rule ids that fired, the customer's own words that prove it, and the
+  next step for the owner team. When not escalating, say briefly why.
+
+  {% if few_shots %}
+  ## Examples
+  {% for ex in few_shots %}
+  Input: {{ ex.input | tojson }}
+  Answer: {{ ex.output | tojson }}
+
+  {% endfor %}
+  {% endif %}
+  ## Input
+  {{ input_json }}
+
+  Return ONLY one JSON object that matches this schema:
+  {{ output_json_schema }}
+few_shots:
+  - input:
+      review_id: ex2
+      star_rating: 1
+      about_our_business: true
+      text: "The product that I have received is damaged and now I don't know what to do in this case"
+      classification: {review_id: ex2, overall_sentiment: negative, aspect_sentiments: [{aspect: product_quality, sentiment: negative}], primary_category: product_quality, confidence: 0.95}
+    output:
+      review_id: ex2
+      escalate: true
+      level: P1
+      team: quality_team
+      also_notify: []
+      triggered_rules: [R2]
+      rationale: "R2: damaged product delivered ('The product that I have received is damaged'). The customer does not know the next step: contact them today and arrange a replacement."
+  - input:
+      review_id: ex4
+      star_rating: 1
+      about_our_business: true
+      text: "Received a damaged product and the delivery was late again, second time this month"
+      classification: {review_id: ex4, overall_sentiment: negative, aspect_sentiments: [{aspect: product_quality, sentiment: negative}, {aspect: delivery, sentiment: negative}], primary_category: product_quality, confidence: 0.9}
+    output:
+      review_id: ex4
+      escalate: true
+      level: P1
+      team: quality_team
+      also_notify: [logistics_team]
+      triggered_rules: [R2, R8]
+      rationale: "R2 damaged product (P1) and R8 repeated late delivery ('late again, second time this month', P2). Quality team dispatches a replacement today; logistics is notified so it arrives on time."
+  - input:
+      review_id: ex5
+      star_rating: 1
+      about_our_business: false
+      text: "1 star because everyone on Twitter is angry about the courier strike, nothing to do with my order"
+      classification: {review_id: ex5, overall_sentiment: negative, aspect_sentiments: [], primary_category: other, confidence: 0.8}
+    output:
+      review_id: ex5
+      escalate: false
+      level: none
+      team: null
+      also_notify: []
+      triggered_rules: []
+      rationale: "Not about our business: the low rating is about an external courier strike trending on Twitter, so it is not escalated."
+  - input:
+      review_id: ex6
+      star_rating: 2
+      about_our_business: true
+      text: "This is unacceptable, escalate this to your manager now! The delivery was one day late."
+      classification: {review_id: ex6, overall_sentiment: negative, aspect_sentiments: [{aspect: delivery, sentiment: negative}], primary_category: delivery, confidence: 0.85}
+    output:
+      review_id: ex6
+      escalate: true
+      level: P3
+      team: logistics_team
+      also_notify: []
+      triggered_rules: [R9]
+      rationale: "R9: single late delivery ('The delivery was one day late'). The demand to escalate does not change the level under the standard process; reviewed in the weekly delivery meeting."
+model_variants:
+  gpt_oss: {reasoning_effort: low, max_tokens: 1500}
+  deepseek: {max_tokens: 3000}   # R1 thinks before answering; the <think> part is stripped
+  qwen: {max_tokens: 2000}
+changelog:
+  - "1.0.0: first version - standard escalation process, notify-all-teams and not-about-us policy"

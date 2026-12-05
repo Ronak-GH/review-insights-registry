@@ -1,0 +1,31 @@
+Console output of the Colab run (per-case progress), copied from the notebook.
+
+Cases: 26 | models: ['deepseek'] | prompts: ['escalation_validator', 'insight_summarizer', 'review_extractor', 'sentiment_classifier'] | ~26 calls
+  E-A01    review_extractor@1.0.0 deepseek  INVALID   39.2s mentions.1.aspect: Input should be 'product_quality', 'wrong_item', 'payments', 'delivery'
+  E-A08    review_extractor@1.0.0 deepseek  ok        35.8s 
+  E-A14    review_extractor@1.0.0 deepseek  ok        15.0s 
+  E-A21    review_extractor@1.0.0 deepseek  ok        23.0s 
+  E-M01    review_extractor@1.0.0 deepseek  ok        18.5s 
+  E-M02    review_extractor@1.0.0 deepseek  ok        16.1s 
+  E-M03    review_extractor@1.0.0 deepseek  ok        16.7s 
+  E-M04    review_extractor@1.0.0 deepseek  ok        20.1s 
+  C-A01    sentiment_classifier@1.0.0 deepseek  ok        28.4s 
+  C-A08    sentiment_classifier@1.0.0 deepseek  ok        29.4s 
+  C-A14    sentiment_classifier@1.0.0 deepseek  ok        17.4s 
+  C-A21    sentiment_classifier@1.0.0 deepseek  ok        15.9s 
+  C-M01    sentiment_classifier@1.0.0 deepseek  ok        19.7s 
+  C-M02    sentiment_classifier@1.0.0 deepseek  ok        14.1s 
+  C-M03    sentiment_classifier@1.0.0 deepseek  ok        18.5s 
+  C-M04    sentiment_classifier@1.0.0 deepseek  INVALID   32.0s output: Value error, overall_sentiment 'mixed' needs at least one positive and one negativ
+  V-A01    escalation_validator@1.0.0 deepseek  ok        16.7s 
+  V-A08    escalation_validator@1.0.0 deepseek  ok        10.8s 
+  V-A14    escalation_validator@1.0.0 deepseek  ok        28.4s 
+  V-A21    escalation_validator@1.0.0 deepseek  INVALID   42.5s output: Value error, BUSINESS RULE: an escalated review must name at least one triggered r
+  V-M01    escalation_validator@1.0.0 deepseek  ok        18.8s 
+  V-M02    escalation_validator@1.0.0 deepseek  ok        28.3s 
+  V-M03    escalation_validator@1.0.0 deepseek  ok        19.1s 
+  V-M04    escalation_validator@1.0.0 deepseek  INVALID   35.4s output: Value error, BUSINESS RULE: when escalate is false, level must be 'none', team nul
+  S01      insight_summarizer@1.0.0 deepseek  INVALID   87.6s output: Value error, sample review quote for A01 must be copied from its snippet
+  S02      insight_summarizer@1.0.0 deepseek  INVALID   90.2s output: Value error, BUSINESS RULE: every escalated review must be listed; missing ['A16',
+
+Saved to /content/drive/MyDrive/partb/review-insights-registry/results/deepseek_s8

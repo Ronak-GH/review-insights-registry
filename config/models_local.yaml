@@ -1,0 +1,36 @@
+# ALL-LOCAL setup: every model runs in Ollama on your laptop (free, no key). Needs about 16 GB RAM for
+# gpt-oss:20b; slower than Groq. Use with:  python evaluate.py --models-config config/models_local.yaml
+# First download the models:  ollama pull qwen3:8b ; ollama pull deepseek-r1:7b ; ollama pull gpt-oss:20b
+providers:
+  ollama:
+    kind: ollama
+    base_url: http://localhost:11434/v1
+    api_key_env: ""
+
+models:
+  qwen:
+    provider: ollama
+    id: qwen3:8b
+    family: Qwen
+    params_note: 8B dense, open-weight
+    quantisation: Q4_K_M (Ollama default)
+    hardware: TODO - your laptop (CPU/GPU, RAM)
+    price_per_mtok: {input: 0.0, output: 0.0}
+    strip_think_tags: true
+  deepseek:
+    provider: ollama
+    id: deepseek-r1:7b
+    family: DeepSeek
+    params_note: DeepSeek-R1-Distill-Qwen-7B, open-weight
+    quantisation: Q4_K_M (Ollama default)
+    hardware: TODO - your laptop
+    price_per_mtok: {input: 0.0, output: 0.0}
+    strip_think_tags: true
+  gpt_oss:
+    provider: ollama
+    id: gpt-oss:20b
+    family: OpenAI gpt-oss
+    params_note: 21B MoE, open-weight
+    quantisation: MXFP4 (Ollama default)
+    hardware: TODO - your laptop
+    price_per_mtok: {input: 0.0, output: 0.0}

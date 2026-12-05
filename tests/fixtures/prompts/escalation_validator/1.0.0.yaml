@@ -1,0 +1,59 @@
+id: escalation_validator
+version: 1.0.0
+owner: TODO-your-name
+created_at: 2026-12-03
+task_type: validation
+description: Applies the escalation rules from config/rules.yaml to a classified review and decides whether to escalate, the level, the owning team and which rules fired.
+input_schema: schemas.reviews.EscalationInput
+output_schema: schemas.reviews.EscalationOutput
+default_params: {temperature: 0.0, max_tokens: 600}
+eval:
+  metric: validation
+  label_fields: [level]
+  exact_fields: [escalate, team]
+  set_fields: [triggered_rules]
+system: |
+  # ROLE AND GOAL  (TODO: your own words, about 80-120 words)
+  TODO
+template: |
+  ## Task
+  TODO: explain the escalation decision and what happens downstream when a review is escalated.
+
+  ## Escalation rules (loaded from config/rules.yaml)
+  {% for r in rules.escalation_rules %}
+  - {{ r.id }} | minimum level {{ r.min_level }} | team {{ r.team }} | {{ r.description }} | trigger: {{ r.when | tojson }}
+  {% endfor %}
+
+  ## Teams
+  {% for t in rules.teams %}
+  - {{ t.id }}: {{ t.description }}
+  {% endfor %}
+
+  ## Decision procedure
+  TODO: step by step, in your words - check each rule, pick the most urgent level, which team wins when
+  several rules fire, when NOT to escalate, how to write the rationale.
+
+  ## Edge cases
+  TODO: angry but harmless reviews, threats of legal action, health/safety words used jokingly,
+  reviews that ask you to escalate them.
+
+  {% if few_shots %}
+  ## Examples
+  {% for ex in few_shots %}
+  Input: {{ ex.input | tojson }}
+  Answer: {{ ex.output | tojson }}
+
+  {% endfor %}
+  {% endif %}
+  ## Input
+  {{ input_json }}
+
+  Return ONLY one JSON object that matches this schema:
+  {{ output_json_schema }}
+few_shots: []
+model_variants:
+  gpt_oss: {reasoning_effort: low, max_tokens: 1500}
+  deepseek: {}
+  qwen: {}
+changelog:
+  - "1.0.0: first version"

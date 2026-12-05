@@ -1,0 +1,14 @@
+# TEST FIXTURE ONLY - toy rules used by tests/test_end_to_end.py, not the real business rules.
+taxonomy:
+  aspects:
+    - {id: product_quality, description: toy}
+    - {id: delivery, description: toy}
+    - {id: hygiene_safety, description: toy}
+    - {id: other, description: toy}
+teams:
+  - {id: team_a, description: toy}
+  - {id: team_b, description: toy}
+escalation_rules:
+  - {id: R1, description: toy rule one, when: {aspects_any: [hygiene_safety]}, min_level: P1, team: team_a}
+  - {id: R2, description: toy rule two, when: {max_star_rating: 2}, min_level: P2, team: team_b}
+summary: {must_list_all_escalations: true, max_themes: 5}

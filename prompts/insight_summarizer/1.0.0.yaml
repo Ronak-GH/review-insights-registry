@@ -1,0 +1,90 @@
+id: insight_summarizer
+version: 1.0.0
+owner: Ronak
+created_at: 2026-12-04
+task_type: generation
+description: Turns a batch of classified and escalation-checked reviews into a weekly insight summary for the customer care and customer analytics teams - key pain points, what customers love, sample reviews, escalations and actions.
+input_schema: schemas.reviews.SummaryInput
+output_schema: schemas.reviews.InsightSummary
+default_params: {temperature: 0.0, max_tokens: 1200}
+eval:
+  metric: generation
+  set_fields: [themes.aspect, escalated_review_ids]
+  text_field: summary
+system: |
+  You are the last step of a customer-review analysis pipeline for an online retail business.
+  You write the weekly insight summary that the customer care team and the customer analytics team
+  read together. Customer care uses it to see which customers still need help; customer analytics
+  uses it to find the root causes behind complaints and to suggest changes in the business that
+  prevent the same complaints next week. Managers should understand the week in one minute, and every
+  statement must be traceable to the reviews you were given.
+template: |
+  ## Task
+  Summarise the reviews below for {{ scope }} in {{ period }}. The summary must give the team:
+  1. the key problems and pain points, most harmful first;
+  2. what customers love about us, so it is protected and repeated;
+  3. a few sample customer reviews, quoted, so the team can connect with real customers;
+  4. every escalated review, by id;
+  5. up to five concrete actions.
+
+  ## Writing rules
+  - Group reviews into themes by aspect and sentiment, and count them. When many low-rated reviews share
+    the same aspect, report them together as one theme and say clearly that this signals a higher risk of
+    customer dissatisfaction.
+  - Pain points describe the customer's problem ("damaged product, customer unsure how to get a
+    replacement"), not internal jargon.
+  - Every escalated review must appear in escalated_review_ids. Mention P1 cases first in the summary text.
+  - Sample review quotes must be copied word for word from the review snippets. Never include personal
+    data such as names, phone numbers, emails, UPI ids or addresses.
+  - Use only the numbers you can count from the input. Do not invent percentages or trends.
+  - Actions say who should do what, for example "logistics team to review delivery partner X timelines".
+  - Write plainly and briefly; the summary field is a short paragraph, not a report.
+
+  ## Edge cases
+  - A week with only positive reviews: say so, list what customers love, and suggest how to keep it up.
+  - A week dominated by one serious escalation: lead with it, even if most reviews are positive.
+  - Very few reviews: describe them, but do not call anything a trend.
+
+  {% if few_shots %}
+  ## Examples
+  {% for ex in few_shots %}
+  Input: {{ ex.input | tojson }}
+  Answer: {{ ex.output | tojson }}
+
+  {% endfor %}
+  {% endif %}
+  ## Reviews for {{ scope }}, {{ period }}
+  {{ input_json }}
+
+  Return ONLY one JSON object that matches this schema:
+  {{ output_json_schema }}
+few_shots:
+  - input:
+      period: Week 48 2026
+      scope: Online orders - North region
+      reviews:
+        - {review_id: rv1, overall_sentiment: negative, primary_category: product_quality, escalate: true, level: P1, snippet: "The product that I have received is damaged and now I don't know what to do in this case"}
+        - {review_id: rv2, overall_sentiment: positive, primary_category: overall_experience, escalate: false, level: none, snippet: "The product that I have received is great and impressed by packgaing and speed of delivery, loved the overall experience"}
+        - {review_id: rv3, overall_sentiment: mixed, primary_category: delivery, escalate: true, level: P3, snippet: "Great product but the delivery was late"}
+    output:
+      period: Week 48 2026
+      scope: Online orders - North region
+      headline: "One damaged-product P1 needs action today; customers love our packaging and delivery speed"
+      pain_points: ["damaged product delivered, customer unsure of the next step", "late delivery"]
+      what_customers_love: ["packaging", "speed of delivery", "overall shopping experience"]
+      sample_reviews:
+        - {review_id: rv1, quote: "The product that I have received is damaged"}
+        - {review_id: rv2, quote: "loved the overall experience"}
+      themes:
+        - {aspect: product_quality, sentiment: negative, review_count: 1, example_review_ids: [rv1]}
+        - {aspect: delivery, sentiment: negative, review_count: 1, example_review_ids: [rv3]}
+        - {aspect: overall_experience, sentiment: positive, review_count: 1, example_review_ids: [rv2]}
+      escalated_review_ids: [rv1, rv3]
+      actions: ["Quality team to contact the rv1 customer today and dispatch a replacement", "Logistics team to check why the rv3 delivery missed its promised date"]
+      summary: "Three reviews this week. The P1 case rv1 reports a damaged product and the customer does not know what to do next, so the quality team should act today. One customer found the delivery late (rv3, P3). On the positive side, customers praise our packaging, delivery speed and overall experience."
+model_variants:
+  gpt_oss: {reasoning_effort: low, max_tokens: 2000}
+  deepseek: {max_tokens: 3500}   # R1 thinks before answering; the <think> part is stripped
+  qwen: {max_tokens: 2500}
+changelog:
+  - "1.0.0: first version - pain points, what customers love and sample reviews, as the customer care and analytics teams need"

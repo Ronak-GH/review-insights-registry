@@ -1,0 +1,47 @@
+id: insight_summarizer
+version: 1.0.0
+owner: TODO-your-name
+created_at: 2026-12-03
+task_type: generation
+description: Turns a batch of classified and escalation-checked reviews into a short weekly insight summary for store or category managers.
+input_schema: schemas.reviews.SummaryInput
+output_schema: schemas.reviews.InsightSummary
+default_params: {temperature: 0.0, max_tokens: 1200}
+eval:
+  metric: generation
+  set_fields: [themes.aspect, escalated_review_ids]
+  text_field: summary
+system: |
+  # ROLE AND GOAL  (TODO: your own words, about 80-120 words) - who reads this summary and what decision it supports.
+  TODO
+template: |
+  ## Task
+  TODO: what the summary must contain and how long it should be.
+
+  ## Writing rules
+  TODO: tone, how to count themes, how to choose actions, what never to include (personal data,
+  made-up numbers), how to mention escalations.
+
+  ## Edge cases
+  TODO: a week with only positive reviews, a week dominated by one escalation, too few reviews to see a trend.
+
+  {% if few_shots %}
+  ## Examples
+  {% for ex in few_shots %}
+  Input: {{ ex.input | tojson }}
+  Answer: {{ ex.output | tojson }}
+
+  {% endfor %}
+  {% endif %}
+  ## Reviews for {{ scope }}, {{ period }}
+  {{ input_json }}
+
+  Return ONLY one JSON object that matches this schema:
+  {{ output_json_schema }}
+few_shots: []
+model_variants:
+  gpt_oss: {reasoning_effort: low, max_tokens: 2000}
+  deepseek: {}
+  qwen: {}
+changelog:
+  - "1.0.0: first version"

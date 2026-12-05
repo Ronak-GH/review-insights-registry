@@ -1,0 +1,119 @@
+id: sentiment_classifier
+version: 1.0.0
+owner: Ronak
+created_at: 2026-12-04
+task_type: classification
+description: Classifies the sentiment of each extracted aspect, the overall sentiment of the review (the star rating wins when text and rating disagree) and the primary category (the thing that hurt the customer most).
+input_schema: schemas.reviews.ClassifierInput
+output_schema: schemas.reviews.ClassificationOutput
+default_params: {temperature: 0.0, max_tokens: 600}
+eval:
+  metric: classification
+  label_fields: [overall_sentiment, primary_category]
+  set_fields: [aspect_sentiments.aspect]
+system: |
+  You are the second step of a customer-review analysis pipeline for an online retail business.
+  The first step has already found which aspects of the shopping experience a review talks about.
+  Your job is to label how the customer feels about each aspect, how they feel overall, and which
+  aspect matters most. The escalation step uses your labels to decide whether a team must act, and
+  the customer analytics team counts them every week to see what is going well and what is hurting
+  customers. Wrong labels either hide real pain points or create false alarms, so label carefully
+  and consistently.
+template: |
+  ## Task
+  For the review below, decide:
+  1. the sentiment of every aspect found by the extractor (positive, neutral or negative);
+  2. the overall sentiment of the review (positive, neutral, negative or mixed);
+  3. the primary category: the one aspect that matters most for this review;
+  4. your confidence between 0 and 1.
+
+  ## Labelling rules
+  - Aspect sentiment: positive when the customer is pleased with that part of the experience,
+    negative when they complain about it or were let down, neutral when they only mention it.
+  - Overall sentiment is **mixed** when the review contains both a clearly positive and a clearly
+    negative aspect, because the customer's experience is a combination of both. For example,
+    a great product with a late delivery is mixed, not negative.
+  - When the text and the star rating disagree, **the star rating wins**, because the rating is what
+    other customers see when they decide to buy. A 4 or 5 star review is never overall negative
+    (use mixed if the text has complaints). A 1 or 2 star review is never overall positive
+    (use mixed if the text has praise). A 3 star review follows the text.
+  - Primary category is **the thing that hurt the customer most**. If any aspect is negative, the
+    primary category must be the negative aspect with the biggest impact on the customer (for example
+    a damaged product hurts more than slightly slow delivery). If nothing is negative, choose the
+    aspect the customer is happiest about; when they praise the purchase as a whole, choose overall_experience.
+  - Read the whole sentence before labelling. "I was expecting it to be great because it is a strong
+    brand" is a disappointment, so that aspect is negative even though it contains the word "great".
+  - Hinglish reviews are labelled exactly like English ones.
+
+  ## Aspect categories
+  {% for a in rules.taxonomy.aspects %}
+  - {{ a.id }}: {{ a.description }}
+  {% endfor %}
+
+  {% if few_shots %}
+  ## Examples
+  {% for ex in few_shots %}
+  Input: {{ ex.input | tojson }}
+  Answer: {{ ex.output | tojson }}
+
+  {% endfor %}
+  {% endif %}
+  ## Input
+  {{ input_json }}
+
+  Return ONLY one JSON object that matches this schema:
+  {{ output_json_schema }}
+few_shots:
+  - input:
+      review_id: ex1
+      star_rating: 5
+      text: "The product that I have received is great and impressed by packgaing and speed of delivery, loved the overall experience"
+      mentions:
+        - {aspect: product_quality, evidence: "The product that I have received is great"}
+        - {aspect: packaging, evidence: "impressed by packgaing"}
+        - {aspect: delivery, evidence: "speed of delivery"}
+        - {aspect: overall_experience, evidence: "loved the overall experience"}
+    output:
+      review_id: ex1
+      overall_sentiment: positive
+      aspect_sentiments:
+        - {aspect: product_quality, sentiment: positive}
+        - {aspect: packaging, sentiment: positive}
+        - {aspect: delivery, sentiment: positive}
+        - {aspect: overall_experience, sentiment: positive}
+      primary_category: overall_experience
+      confidence: 0.9
+  - input:
+      review_id: ex2
+      star_rating: 1
+      text: "The product that I have received is damaged and now I don't know what to do in this case"
+      mentions:
+        - {aspect: product_quality, evidence: "The product that I have received is damaged"}
+    output:
+      review_id: ex2
+      overall_sentiment: negative
+      aspect_sentiments:
+        - {aspect: product_quality, sentiment: negative}
+      primary_category: product_quality
+      confidence: 0.95
+  - input:
+      review_id: ex3
+      star_rating: 3
+      text: "Great product but the delivery was late"
+      mentions:
+        - {aspect: product_quality, evidence: "Great product"}
+        - {aspect: delivery, evidence: "the delivery was late"}
+    output:
+      review_id: ex3
+      overall_sentiment: mixed
+      aspect_sentiments:
+        - {aspect: product_quality, sentiment: positive}
+        - {aspect: delivery, sentiment: negative}
+      primary_category: delivery
+      confidence: 0.85
+model_variants:
+  gpt_oss: {reasoning_effort: low, max_tokens: 1500}
+  deepseek: {max_tokens: 3000}   # R1 thinks before answering; the <think> part is stripped
+  qwen: {max_tokens: 2000}
+changelog:
+  - "1.0.0: first version - mixed sentiment, rating-wins and hurt-most rules from the customer care use case"

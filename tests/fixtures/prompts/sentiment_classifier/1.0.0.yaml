@@ -1,0 +1,55 @@
+id: sentiment_classifier
+version: 1.0.0
+owner: TODO-your-name
+created_at: 2026-12-03
+task_type: classification
+description: Classifies the sentiment of each extracted aspect, the overall sentiment of the review and its primary category.
+input_schema: schemas.reviews.ClassifierInput
+output_schema: schemas.reviews.ClassificationOutput
+default_params: {temperature: 0.0, max_tokens: 600}
+eval:
+  metric: classification
+  label_fields: [overall_sentiment, primary_category]
+  set_fields: [aspect_sentiments.aspect]
+system: |
+  # ROLE AND GOAL  (TODO: your own words, about 80-120 words)
+  TODO
+template: |
+  ## Task
+  TODO: what to classify and how the escalation step uses it.
+
+  ## Labels
+  TODO: define positive / neutral / negative per aspect, and positive / neutral / negative / mixed overall,
+  in your organisation's terms. Explain how the star rating should (or should not) influence the label.
+
+  ## How to choose the primary category
+  TODO: your rule (e.g. the aspect the customer complains about most, or the one with business impact).
+
+  ## Aspect categories
+  {% for a in rules.taxonomy.aspects %}
+  - {{ a.id }}: {{ a.description }}
+  {% endfor %}
+
+  ## Edge cases
+  TODO: sarcasm, polite complaints, high star rating with negative text, review with no clear aspect.
+
+  {% if few_shots %}
+  ## Examples
+  {% for ex in few_shots %}
+  Input: {{ ex.input | tojson }}
+  Answer: {{ ex.output | tojson }}
+
+  {% endfor %}
+  {% endif %}
+  ## Input
+  {{ input_json }}
+
+  Return ONLY one JSON object that matches this schema:
+  {{ output_json_schema }}
+few_shots: []
+model_variants:
+  gpt_oss: {reasoning_effort: low, max_tokens: 1500}
+  deepseek: {}
+  qwen: {}
+changelog:
+  - "1.0.0: first version"

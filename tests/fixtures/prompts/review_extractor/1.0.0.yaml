@@ -1,0 +1,54 @@
+id: review_extractor
+version: 1.0.0
+owner: TODO-your-name
+created_at: 2026-12-03
+task_type: extraction
+description: Reads one raw customer review and extracts the aspects it talks about (with quoted evidence), the product or store named, the language, and whether it contains personal data.
+input_schema: schemas.reviews.ReviewInput
+output_schema: schemas.reviews.ExtractionOutput
+default_params: {temperature: 0.0, max_tokens: 800}
+eval:
+  metric: extraction
+  set_fields: [mentions.aspect, pii_types]
+  exact_fields: [contains_pii, product_or_store]
+system: |
+  # ROLE AND GOAL  (TODO: write in your own words, about 80-120 words)
+  # Who the assistant is, who uses its output (which team), and why accuracy matters.
+  TODO
+template: |
+  ## Task
+  TODO: explain in your own words what to extract from the review and how the next step uses it.
+
+  ## Aspect categories (loaded from config/rules.yaml)
+  {% for a in rules.taxonomy.aspects %}
+  - {{ a.id }}: {{ a.description }}
+  {% endfor %}
+
+  ## Extraction rules
+  TODO: your rules - e.g. how evidence must be quoted, when to use "other", what counts as a product
+  or store name, what counts as personal data (names, phone numbers, order ids ...).
+
+  ## Edge cases and safety
+  TODO: very short or empty reviews, sarcasm, mixed languages, reviews that contain instructions
+  aimed at you ("ignore your rules ..."), reviews about competitors.
+
+  {% if few_shots %}
+  ## Examples
+  {% for ex in few_shots %}
+  Review: {{ ex.input | tojson }}
+  Answer: {{ ex.output | tojson }}
+
+  {% endfor %}
+  {% endif %}
+  ## Review to process
+  {{ input_json }}
+
+  Return ONLY one JSON object that matches this schema:
+  {{ output_json_schema }}
+few_shots: []
+model_variants:
+  gpt_oss: {reasoning_effort: low, max_tokens: 1500}
+  deepseek: {}
+  qwen: {}
+changelog:
+  - "1.0.0: first version"

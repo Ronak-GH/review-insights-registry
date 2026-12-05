@@ -1,0 +1,38 @@
+# Two weekly summaries - the "correct answer" for the insight_summarizer prompt.
+# Drafted with AI help from my own review labels (pain points, topics, rules) and reviewed by me.
+# Quotes in sample_reviews are copied word for word from the review text.
+- case_id: S01
+  tag: normal
+  period: Week 47 2026
+  scope: Zebronics soundbar - online orders
+  review_ids: [A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A11, A12]
+  headline: "Customers love the sound and value; one faulty charging cable needs urgent action"
+  pain_points:
+    - "faulty charging cable received with a new soundbar (A12)"
+    - "average sound quality, below the customer's expectation (A11)"
+  what_customers_love: ["sound quality and bass", "battery backup", "value for money", "on-time delivery"]
+  sample_reviews:
+    - {review_id: A03, quote: "Sound quality worth every penny"}
+    - {review_id: A12, quote: "the charging cable provided with the product is not working"}
+  actions:
+    - "Quality team to replace the faulty cable for A12 today and check accessory quality with the supplier"
+    - "Customer analytics to watch for more sound-quality complaints like A11 next week"
+  summary: "12 reviews this week, 10 of them 5-star praising sound, bass, battery backup and value for money. One customer received a faulty charging cable (A12), escalated as P1 to the quality team. One 3-star review found the sound only average."
+- case_id: S02
+  tag: edge
+  period: Week 48 2026
+  scope: Zebronics soundbar - online orders
+  review_ids: [A13, A14, A15, A16, A17, A18, A19, A20, A21]
+  headline: "All 1-star week: used products sold as new and refused replacements need urgent action"
+  pain_points:
+    - "used or old product delivered as new (A17, A18, A21)"
+    - "no replacement, return or warranty pickup (A13, A18, A19)"
+    - "poor or low sound quality (A14, A15, A16, A20)"
+  what_customers_love: []
+  sample_reviews:
+    - {review_id: A17, quote: "This product already used and old"}
+    - {review_id: A13, quote: "they refused to arrange a courier pickup"}
+  actions:
+    - "Quality team to find out how used units reached customers (A17, A18, A21) and replace them"
+    - "Customer care to arrange replacement or return for A13, A18 and A19; payments team to refund A18 to the original payment method"
+  summary: "All 9 reviews this week are 1-star. Three customers received used or old products, escalated as P1 to the quality team, and three could not get a replacement, return or warranty pickup. Four complain about poor or low sound, so together these point to a high risk of customer dissatisfaction."

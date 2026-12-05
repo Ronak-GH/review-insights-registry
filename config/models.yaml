@@ -1,0 +1,41 @@
+# FREE setup: Groq free API for gpt-oss-20b and Qwen, Ollama on your laptop for DeepSeek.
+# All three are open-weight, one per allowed family. Record provider, quantisation and hardware
+# in the report (brief rule 15). price_per_mtok = list price (USD per 1M tokens), used only for the
+# cost ESTIMATE column; on the free tier you pay nothing.
+providers:
+  groq:
+    kind: groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY            # free key from https://console.groq.com/keys
+  ollama:
+    kind: ollama
+    base_url: http://localhost:11434/v1  # Ollama running on your laptop
+    api_key_env: ""                      # no key needed
+
+models:
+  qwen:
+    provider: groq
+    id: qwen/qwen3.8-27b
+    family: Qwen
+    params_note: 27B dense, open-weight (Groq preview model)
+    quantisation: as served by Groq
+    hardware: Groq LPU (hosted)
+    price_per_mtok: {input: 0.80, output: 4.00}
+    strip_think_tags: true
+  deepseek:
+    provider: ollama
+    id: deepseek-r1:7b
+    family: DeepSeek
+    params_note: DeepSeek-R1-Distill-Qwen-7B, open-weight
+    quantisation: Q4_K_M (Ollama default)
+    hardware: TODO - your laptop (CPU/GPU, RAM)
+    price_per_mtok: {input: 0.0, output: 0.0}
+    strip_think_tags: true
+  gpt_oss:
+    provider: groq
+    id: openai/gpt-oss-20b
+    family: OpenAI gpt-oss
+    params_note: 21B MoE, open-weight
+    quantisation: as served by Groq
+    hardware: Groq LPU (hosted)
+    price_per_mtok: {input: 0.17, output: 0.36}

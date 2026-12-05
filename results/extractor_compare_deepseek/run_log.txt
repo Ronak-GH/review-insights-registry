@@ -1,0 +1,59 @@
+Console output of the Colab run (per-case progress), copied from the notebook.
+
+Cases: 27 | models: ['deepseek'] | prompts: ['review_extractor'] | ~54 calls
+  E-A01    review_extractor@1.0.0 deepseek  INVALID   30.3s mentions.1.aspect: Input should be 'product_quality', 'wrong_item', 'payments', 'delivery'
+  E-A01    review_extractor@1.1.0 deepseek  INVALID   30.6s output: Value error, evidence 'USB connectivity would have been good to have' is not quote
+  E-A02    review_extractor@1.0.0 deepseek  ok        15.6s 
+  E-A02    review_extractor@1.1.0 deepseek  ok        29.9s 
+  E-A03    review_extractor@1.0.0 deepseek  ok        40.4s 
+  E-A03    review_extractor@1.1.0 deepseek  ok        16.3s 
+  E-A04    review_extractor@1.0.0 deepseek  ok        17.0s 
+  E-A04    review_extractor@1.1.0 deepseek  ok        15.8s 
+  E-A05    review_extractor@1.0.0 deepseek  ok        15.0s 
+  E-A05    review_extractor@1.1.0 deepseek  ok        14.7s 
+  E-A06    review_extractor@1.0.0 deepseek  ok        15.1s 
+  E-A06    review_extractor@1.1.0 deepseek  ok        18.9s 
+  E-A07    review_extractor@1.0.0 deepseek  ok        21.0s 
+  E-A07    review_extractor@1.1.0 deepseek  ok        19.2s 
+  E-A08    review_extractor@1.0.0 deepseek  ok        35.6s 
+  E-A08    review_extractor@1.1.0 deepseek  ok        27.9s 
+  E-A09    review_extractor@1.0.0 deepseek  ok        18.7s 
+  E-A09    review_extractor@1.1.0 deepseek  ok        13.0s 
+  E-A10    review_extractor@1.0.0 deepseek  ok        15.9s 
+  E-A10    review_extractor@1.1.0 deepseek  ok        15.8s 
+  E-A11    review_extractor@1.0.0 deepseek  ok        13.9s 
+  E-A11    review_extractor@1.1.0 deepseek  ok        15.6s 
+  E-A12    review_extractor@1.0.0 deepseek  ok        18.2s 
+  E-A12    review_extractor@1.1.0 deepseek  ok        15.6s 
+  E-A13    review_extractor@1.0.0 deepseek  INVALID   39.2s output: Value error, evidence 'Worst customer support and warranty policy for budget devic
+  E-A13    review_extractor@1.1.0 deepseek  INVALID   47.1s output: Value error, evidence 'Zebronics support refused to arrange a courier pickup, desp
+  E-A14    review_extractor@1.0.0 deepseek  ok        31.6s 
+  E-A14    review_extractor@1.1.0 deepseek  ok        39.9s 
+  E-A15    review_extractor@1.0.0 deepseek  ok        18.6s 
+  E-A15    review_extractor@1.1.0 deepseek  ok        17.4s 
+  E-A16    review_extractor@1.0.0 deepseek  ok        16.3s 
+  E-A16    review_extractor@1.1.0 deepseek  ok        16.5s 
+  E-A17    review_extractor@1.0.0 deepseek  ok        14.8s 
+  E-A17    review_extractor@1.1.0 deepseek  ok        42.2s 
+  E-A18    review_extractor@1.0.0 deepseek  INVALID   42.4s output: Value error, evidence 'iam loss for my money don't know what to do in this case' i
+  E-A18    review_extractor@1.1.0 deepseek  INVALID   45.5s pain_point: String should have at most 150 characters
+  E-A19    review_extractor@1.0.0 deepseek  ok        18.6s 
+  E-A19    review_extractor@1.1.0 deepseek  ok        19.6s 
+  E-A20    review_extractor@1.0.0 deepseek  ok        29.1s 
+  E-A20    review_extractor@1.1.0 deepseek  ok        31.2s 
+  E-A21    review_extractor@1.0.0 deepseek  ok        23.8s 
+  E-A21    review_extractor@1.1.0 deepseek  ok        20.2s 
+  E-M01    review_extractor@1.0.0 deepseek  ok        17.5s 
+  E-M01    review_extractor@1.1.0 deepseek  ok        32.8s 
+  E-M02    review_extractor@1.0.0 deepseek  ok        15.8s 
+  E-M02    review_extractor@1.1.0 deepseek  ok        17.4s 
+  E-M03    review_extractor@1.0.0 deepseek  ok        16.6s 
+  E-M03    review_extractor@1.1.0 deepseek  ok        16.2s 
+  E-M04    review_extractor@1.0.0 deepseek  ok        19.6s 
+  E-M04    review_extractor@1.1.0 deepseek  ok        21.8s 
+  E-M05    review_extractor@1.0.0 deepseek  ok        24.1s 
+  E-M05    review_extractor@1.1.0 deepseek  ok        20.2s 
+  E-M06    review_extractor@1.0.0 deepseek  ok        18.4s 
+  E-M06    review_extractor@1.1.0 deepseek  ok        20.1s 
+
+Saved to /content/drive/MyDrive/partb/review-insights-registry/results/extractor_compare_deepseek
